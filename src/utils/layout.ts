@@ -58,7 +58,8 @@ export const resolveRowHeight = (row: Pick<DashboardRow, 'height' | 'heights'>, 
   return fallback
 }
 
-const elementWidth = (el: DashboardElement): DashboardElementWidth => el.width || 2
+// An out-of-range width (config written through the API) would stall computeRowLayout's loop.
+const elementWidth = (el: DashboardElement): DashboardElementWidth => [1, 2, 3].includes(el.width as number) ? el.width as DashboardElementWidth : 2
 
 const computeRowLayout = (row: DashboardRow): ProcessedRow => {
   const elements = row.elements || []

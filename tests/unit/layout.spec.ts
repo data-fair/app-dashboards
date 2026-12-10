@@ -25,6 +25,12 @@ test.describe('computeSectionBreakpoints', () => {
     expect(rows[0].layouts).toEqual([])
   })
 
+  test('an out-of-range width (config written through the API) falls back on the default instead of hanging', () => {
+    const bad = (width: number) => ({ type: 'application', width }) as unknown as DashboardElement
+    const rows = computeSectionBreakpoints([row(300, bad(4), bad(12), bad(0))])
+    expect(rows[0].layouts.map(l => l.lg)).toEqual([4, 4, 4])
+  })
+
   test('a single default element (width 2) spans the 12 columns everywhere', () => {
     const rows = computeSectionBreakpoints([row(300, el('application'))])
     expect(widthsOf(rows, 0)).toEqual({ sm: 12, md: 12, lg: 12, xl: 12 })
