@@ -209,6 +209,72 @@ export const computeSelectionSync = (
   return { set, remove }
 }
 
+/** A dashboard filter whose label field carries a concept. */
+export interface ConceptFilter {
+  labelField: string
+  multipleValues?: boolean
+}
+
+export interface SelectionAdoptionResult {
+  /** Dashboard filter keys to write. */
+  set: Record<string, string>
+  /** Dashboard filter keys to clear. */
+  remove: string[]
+  /** Values this adoption wrote, by filter key, to recognize them when the selection is cleared. */
+  adopted: Record<string, string>
+}
+
+const parseStack = (raw: string): string[] => {
+  try {
+    const values = JSON.parse(`[${raw}]`)
+    if (Array.isArray(values)) return values.map(String)
+  } catch {}
+  return [raw]
+}
+
+/**
+ * A selection an element emits on a concept (`_c_<concept>_eq` active value,
+ * `_c_<concept>_in` stack) that a dashboard filter carries can not be published
+ * (the filter owns the key): the filter adopts it instead, so the selection
+ * reaches the other elements and the filter shows it. A multiple-values filter
+ * takes the stack, a single-value one the active value. Only a changed selection
+ * is adopted (last click wins); a cleared one clears the filter while it still
+ * holds the adopted value, never a value the user picked since.
+ */
+export const computeSelectionAdoption = (
+  params: ReactiveParams,
+  targets: ElementSyncParams[],
+  previous: Record<string, Record<string, string>>,
+  conceptFilters: Record<string, ConceptFilter>,
+  datasetId: string,
+  adopted: Record<string, string>
+): SelectionAdoptionResult => {
+  const set: Record<string, string> = {}
+  const remove: string[] = []
+  const nextAdopted = { ...adopted }
+  for (const target of targets) {
+    if (target.syncParams !== 'shared-filters') continue
+    const before = previous[target.scope] || {}
+    const now = collectSelectionEmissions(params, target.scope)
+    for (const [concept, filter] of Object.entries(conceptFilters)) {
+      const eqKey = `_c_${concept}_eq`
+      const inKey = `_c_${concept}_in`
+      if (before[eqKey] === now[eqKey] && before[inKey] === now[inKey]) continue
+      const filterKey = `${target.prefix ?? ''}_d_${datasetId}_${filter.labelField}_in`
+      const stack = now[inKey] ? parseStack(now[inKey]) : now[eqKey] ? [now[eqKey]] : []
+      if (stack.length) {
+        const value = filter.multipleValues ? JSON.stringify(stack).slice(1, -1) : (now[eqKey] ?? stack[0])
+        set[filterKey] = value
+        nextAdopted[filterKey] = value
+      } else {
+        if (filterKey in nextAdopted && params[filterKey] === nextAdopted[filterKey]) remove.push(filterKey)
+        delete nextAdopted[filterKey]
+      }
+    }
+  }
+  return { set, remove, adopted: nextAdopted }
+}
+
 /** Clean filter keys published by these elements, under their column key. */
 export const publishedEmissions = (params: ReactiveParams, targets: ElementSyncParams[]): Record<string, string> => {
   const out: Record<string, string> = {}

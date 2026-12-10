@@ -121,3 +121,55 @@ test('does not copy a key owned by the dashboard', async () => {
   await nextTick()
   expect(reactiveSearchParams['c_application-map__d_ds1_annee_in']).toBeUndefined()
 })
+
+test.describe('a selection on a concept carried by a dashboard filter', () => {
+  const cityField = { key: 'commune', 'x-concept': { id: 'city' } } as unknown as Field
+  const withFilter = (multipleValues: boolean) => setup({
+    datasets: [{ id: 'ds1' }] as DashboardConfig['datasets'],
+    filters: [{ labelField: 'commune', values: ['commune'], multipleValues }],
+    sections: section([app('catalog')])
+  }, { commune: cityField })
+
+  test('a single-value filter adopts the active value, not published next to it', async () => {
+    withFilter(false)
+    reactiveSearchParams['application-catalog__c_city_eq'] = 'Guillac'
+    reactiveSearchParams['application-catalog__c_city_in'] = '"Guillac","Helléan"'
+    await nextTick()
+    expect(reactiveSearchParams._d_ds1_commune_in).toBe('Guillac')
+    expect(reactiveSearchParams._c_city_eq).toBeUndefined()
+    expect(reactiveSearchParams._c_city_in).toBeUndefined()
+  })
+
+  test('a multiple-values filter adopts the whole stack', async () => {
+    withFilter(true)
+    reactiveSearchParams['application-catalog__c_city_eq'] = 'Guillac'
+    reactiveSearchParams['application-catalog__c_city_in'] = '"Guillac","Helléan"'
+    await nextTick()
+    expect(reactiveSearchParams._d_ds1_commune_in).toBe('"Guillac","Helléan"')
+  })
+
+  test('clearing the selection clears the filter it set, not a value chosen since', async () => {
+    withFilter(false)
+    reactiveSearchParams['application-catalog__c_city_eq'] = 'Guillac'
+    await nextTick()
+    expect(reactiveSearchParams._d_ds1_commune_in).toBe('Guillac')
+    delete reactiveSearchParams['application-catalog__c_city_eq']
+    await nextTick()
+    expect(reactiveSearchParams._d_ds1_commune_in).toBeUndefined()
+
+    reactiveSearchParams['application-catalog__c_city_eq'] = 'Guillac'
+    await nextTick()
+    reactiveSearchParams._d_ds1_commune_in = 'Vannes'
+    delete reactiveSearchParams['application-catalog__c_city_eq']
+    await nextTick()
+    expect(reactiveSearchParams._d_ds1_commune_in).toBe('Vannes')
+  })
+
+  test('a concept no filter carries is still published as before', async () => {
+    withFilter(false)
+    reactiveSearchParams['application-catalog__c_codeDepartement_eq'] = '56'
+    await nextTick()
+    expect(reactiveSearchParams._c_codeDepartement_eq).toBe('56')
+    expect(reactiveSearchParams._d_ds1_commune_in).toBeUndefined()
+  })
+})
