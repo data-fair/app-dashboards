@@ -12,7 +12,7 @@
 import type { FiltersValues, ApplicationFiltersValues } from '@/utils/filters'
 import { computed, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { mdiAlertCircleOutline } from '@mdi/js'
+import DfApplicationError from '@data-fair/lib-vuetify/application-error.vue'
 import reactiveSearchParams from '@data-fair/lib-vue/reactive-search-params-global.js'
 import dashboardFilters from './dashboard-filters.vue'
 import sectionsView from './sections-view.vue'
@@ -73,11 +73,11 @@ function updateSwitch (v: boolean | null) {
     fluid
     data-iframe-height
   >
-    <v-empty-state
+    <!-- embedded visualizations show and report their own errors -->
+    <df-application-error
       v-if="error"
-      :title="error"
-      :icon="mdiAlertCircleOutline"
-      class="mt-8"
+      kind="incompleteConfig"
+      :detail="error"
     />
     <template v-else>
       <d-title

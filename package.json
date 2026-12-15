@@ -30,8 +30,8 @@
   "dependencies": {
     "@data-fair/frame": "^0.19.0",
     "@data-fair/lib-utils": "^1.14.1",
-    "@data-fair/lib-vue": "^1.33.0",
-    "@data-fair/lib-vuetify": "^2.5.3",
+    "@data-fair/lib-vue": "^1.35.0",
+    "@data-fair/lib-vuetify": "^2.7.0",
     "@mdi/js": "^7.4.47",
     "@vueuse/core": "^15.0.0",
     "dayjs": "^1.11.23",

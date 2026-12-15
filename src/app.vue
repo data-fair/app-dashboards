@@ -1,17 +1,14 @@
 <script setup lang="ts">
 /**
- * Root component. Initializes the parent-DataFair sync and the
- * configuration error reporting in draft mode, and mounts the dashboard.
+ * Root component. Initializes the parent-DataFair sync and mounts the dashboard.
  */
 import dashboard from './components/dashboard.vue'
 import DfUiNotif from '@data-fair/lib-vuetify/ui-notif.vue'
 import { useConfig } from '@/composables/config'
 import { useParentSync } from '@/composables/useParentSync'
-import { useErrorReporting } from '@/composables/useErrorReporting'
 
-const { config, error } = useConfig()
+const { config } = useConfig()
 useParentSync(config)
-useErrorReporting(error)
 </script>
 
 <template>
