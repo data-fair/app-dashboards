@@ -34,11 +34,11 @@ export const parseAccessKey = (exposedUrl: string | undefined): string | null =>
 }
 
 /**
- * Validation message of a dashboard configuration, or null when valid.
+ * Key of the validation message (locales `configError`) of a dashboard configuration, or null when valid.
  */
 export const computeConfigError = (config: DashboardConfig | undefined): string | null => {
-  if (!config) return 'Il n\'y a pas de configuration définie'
-  if (!config.datasets?.length) return 'Veuillez choisir une source de données pour le filtre commun'
-  if (!config.datasets?.[0]?.schema) return 'La source de données n\'a pas de schéma'
+  if (!config) return 'noConfig'
+  if (!config.datasets?.length) return 'noDataset'
+  if (!config.datasets?.[0]?.schema) return 'noSchema'
   return null
 }

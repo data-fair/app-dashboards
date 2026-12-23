@@ -77,7 +77,7 @@ function updateSwitch (v: boolean | null) {
     <df-application-error
       v-if="error"
       kind="incompleteConfig"
-      :detail="error"
+      :detail="t(`configError.${error}`)"
     />
     <template v-else>
       <d-title

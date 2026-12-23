@@ -1,4 +1,9 @@
 export default {
+  configError: {
+    noConfig: 'Ce tableau de bord n\'est pas encore configuré.',
+    noDataset: 'Sélectionnez le jeu de données du filtre commun.',
+    noSchema: 'Les colonnes du jeu de données du filtre commun ne sont pas connues. Sélectionnez-le de nouveau.'
+  },
   dashboard: {
     compareMode: 'Mode comparaison'
   },

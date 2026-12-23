@@ -61,7 +61,7 @@ test.describe('createConfig', () => {
 
   test('computes the configuration error', () => {
     const state = createState(makeApplication({ datasets: [{ id: 'ds1', title: 'DS1', href: 'h' }] }))
-    expect(state.error.value).toBe('La source de données n\'a pas de schéma')
+    expect(state.error.value).toBe('noSchema')
   })
 
   test('extracts the accessKey from the exposedUrl', () => {

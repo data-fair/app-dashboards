@@ -17,6 +17,6 @@ test('shows and reports an incomplete configuration, outside the draft mode too'
 
   await page.goto('/app/')
 
-  await expect(page.locator('.v-empty-state__text')).toHaveText('Veuillez choisir une source de données pour le filtre commun')
-  await expect.poll(() => reports).toEqual(['Configuration incomplète. Veuillez choisir une source de données pour le filtre commun'])
+  await expect(page.locator('.v-empty-state__text')).toHaveText('Sélectionnez le jeu de données du filtre commun.')
+  await expect.poll(() => reports).toEqual(['Configuration incomplète. Sélectionnez le jeu de données du filtre commun.'])
 })

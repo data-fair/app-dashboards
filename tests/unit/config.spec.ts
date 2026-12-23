@@ -51,9 +51,9 @@ test.describe('parseAccessKey', () => {
 
 test.describe('computeConfigError', () => {
   test('returns a message per invalid state, null if valid', () => {
-    expect(computeConfigError(undefined)).toBe('Il n\'y a pas de configuration définie')
-    expect(computeConfigError({} as DashboardConfig)).toBe('Veuillez choisir une source de données pour le filtre commun')
-    expect(computeConfigError({ datasets: [{} as any] } as DashboardConfig)).toBe('La source de données n\'a pas de schéma')
+    expect(computeConfigError(undefined)).toBe('noConfig')
+    expect(computeConfigError({} as DashboardConfig)).toBe('noDataset')
+    expect(computeConfigError({ datasets: [{} as any] } as DashboardConfig)).toBe('noSchema')
     expect(computeConfigError({ datasets: [{ schema: [] }] } as unknown as DashboardConfig)).toBeNull()
   })
 })

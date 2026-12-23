@@ -1,4 +1,9 @@
 export default {
+  configError: {
+    noConfig: 'This dashboard has not been configured yet.',
+    noDataset: 'Select the dataset of the shared filter.',
+    noSchema: 'The columns of the shared filter dataset are unknown. Select it again.'
+  },
   dashboard: {
     compareMode: 'Compare mode'
   },
